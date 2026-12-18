@@ -46,15 +46,20 @@ De-select "Windows PowerShell 2.0".'
   tag cci: ['CCI-000381']
   tag nist: ['CM-7 a']
 
-  powershellv2 = json(command: 'Get-WindowsOptionalFeature -Online | Where FeatureName -eq MicrosoftWindowsPowerShellV2 | ConvertTo-Csv | ConvertFrom-Csv | ConvertTo-Json').params
-  powershellv2root = json(command: 'Get-WindowsOptionalFeature -Online | Where FeatureName -eq MicrosoftWindowsPowerShellV2Root | ConvertTo-Csv | ConvertFrom-Csv | ConvertTo-Json').params
+  # os.release is "10.0.<build>"; Windows 11 version 24H2 is build 26100
+  build = os.release.to_s.split('.')[2].to_i
 
-  describe 'Feature Name MicrosoftWindowsPowerShellV2 should not be Enabled' do
-    subject { powershellv2 }
-    its(['State']) { should_not eq 'Enabled' }
-  end
-  describe 'Feature Name MicrosoftWindowsPowerShellV2Root should not be Enabled' do
-    subject { powershellv2root }
-    its(['State']) { should_not eq 'Enabled' }
+  if build >= 26100
+    impact 0.0
+    describe "This system is running Windows 11 build #{build} (24H2 or newer), therefore this control is Not Applicable" do
+      skip "This system is running Windows 11 build #{build} (24H2 or newer), therefore this control is Not Applicable"
+    end
+  else
+    # Windows client editions do not have Get-WindowsFeature, so query the optional features through DISM
+    %w(MicrosoftWindowsPowerShellV2 MicrosoftWindowsPowerShellV2Root).each do |feature|
+      describe windows_feature(feature, :dism) do
+        it { should_not be_installed }
+      end
+    end
   end
 end
