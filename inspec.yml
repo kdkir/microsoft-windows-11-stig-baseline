@@ -324,3 +324,9 @@ inputs:
     desc: "Flag to indicate if the system is a VDI workstation"
     type: String
     value: "false"
+
+  # SV-253400
+  - name: vdi_ephemeral
+    desc: "Set to false if this VDI workstation is persistent, that is, the virtual desktop instance is not deleted or refreshed upon logoff. Only used when the system is identified as a VDI workstation [true]"
+    type: String
+    value: "true"

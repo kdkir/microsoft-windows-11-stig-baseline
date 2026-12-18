@@ -37,10 +37,12 @@ Value: 1'
     else { 'None' }
     EOH
 
-  if vdi_workstation?
+  # Whether a VDI instance is deleted or refreshed upon logoff cannot be reliably determined from the
+  # system itself, so it is supplied by the vdi_ephemeral input
+  if vdi_workstation? && input('vdi_ephemeral') == 'true'
     impact 0.0
-    describe 'This is a VDI System; This System is N/A for Control SV-253400' do
-      skip 'This is a VDI System; This System is N/A for Control SV-253400'
+    describe 'This is an ephemeral VDI System; This System is N/A for Control SV-253400' do
+      skip 'This is an ephemeral VDI System (deleted or refreshed upon logoff); This System is N/A for Control SV-253400'
     end
 
   #Per MSFT Docs, Windows Hello for Business is only availible on EntraID, Domain, or FIDO IDP credentials
