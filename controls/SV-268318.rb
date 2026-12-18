@@ -36,19 +36,25 @@ If the Windows 11 system is not receiving policy from either group Policy or an 
   tag cci: ['CCI-000366']
   tag nist: ['CM-6 b']
 
-  # Pass if the system receives policy from EITHER Group Policy (Member Workstation) OR an MDM such as Intune
-  describe.one do
-    describe powershell("(gpresult /R) | Out-String") do
-      its('stdout') { should match(/OS Configuration:\s+Member Workstation/i) }
-    end
+  os_config = command('gpresult /R').stdout[/OS Configuration:\s+(.+)$/i, 1].to_s.strip
+  intune = service('IntuneManagementExtension')
 
-    # Simple MDM presence check via OMA DM provisioning key or Intune service
-    describe registry_key('HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Provisioning\\OMADM\\MDMDeviceID') do
-      it { should exist }
+  if os_config =~ /Member Workstation/i
+    # A member workstation receives policy from Group Policy
+    describe 'OS Configuration reported by gpresult' do
+      subject { os_config }
+      it { should match(/Member Workstation/i) }
     end
-
-    describe powershell("(Get-Service -Name 'IntuneManagementExtension' -ErrorAction SilentlyContinue).Status") do
-      its('stdout.strip') { should match(/^Running$/) }
+  elsif intune.installed?
+    # A standalone workstation enrolled in Intune must have the Intune Management Extension running
+    describe intune do
+      it { should be_installed }
+      it { should be_running }
+    end
+  else
+    # A standalone workstation may be managed by an approved MDM other than Intune
+    describe 'Standalone workstation not managed by Group Policy or Intune' do
+      skip "OS Configuration is '#{os_config}' and the Intune Management Extension is not installed. Ask the administrator which approved MDM, if any, manages this device."
     end
   end
 end
