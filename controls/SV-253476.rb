@@ -50,7 +50,7 @@ https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview#win
   # The built-in Administrator account is identified by its well-known RID (500) since it may be renamed
   admin = json(command: <<~PS).params
     Get-LocalUser | Where-Object { $_.SID.Value -like '*-500' } |
-      Select-Object Name, Enabled, @{ n = 'PasswordLastSetDays'; e = { if ($_.PasswordLastSet) { ((Get-Date) - $_.PasswordLastSet).Days } } } |
+      Select-Object Name, Enabled, @{ n = 'PasswordLastSetDays'; e = { if ($_.PasswordLastSet) { ((Get-Date) - $_.PasswordLastSet).Days } else { $null } } } |
       ConvertTo-Json
   PS
 
@@ -100,7 +100,7 @@ https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview#win
         PasswordAgeDays    = $policy.PasswordAgeDays
       } | ConvertTo-Json
     PS
-    laps_defaults = { 'BackupDirectory' => 0, 'PasswordComplexity' => 4, 'PasswordLength' => 14, 'PasswordAgeDays' => 30 }
+    laps_defaults = input('laps_defaults').transform_keys(&:to_s)
     laps_setting = ->(name) { laps[name].nil? ? laps_defaults[name] : laps[name] }
 
     describe "Windows LAPS policy (#{laps['Root'] || 'no policy configured'})" do

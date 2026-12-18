@@ -106,6 +106,16 @@ inputs:
     type: Numeric
     value: 180
 
+  # SV-253476
+  - name: laps_defaults
+    desc: "Values Windows LAPS applies for any setting the active LAPS policy root does not define, per https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-management-policy-settings [BackupDirectory 0, PasswordComplexity 4, PasswordLength 14, PasswordAgeDays 30]"
+    type: Hash
+    value:
+      BackupDirectory: 0
+      PasswordComplexity: 4
+      PasswordLength: 14
+      PasswordAgeDays: 30
+
   # SV-253297, SV-253299
   - name: pass_lock_time
     desc: "Sets the number of min before a session is locked out [15]"
